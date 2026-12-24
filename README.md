@@ -49,7 +49,7 @@ Run the bot with a real ACP agent:
 
 ```bash
 TELEGRAM_BOT_TOKEN=123456:abc \
-ACP_AGENT_COMMAND="npx @zed-industries/codex-acp" \
+ACP_AGENT_COMMAND="npx -y @agentclientprotocol/codex-acp" \
 uvx telegram-acp-bot
 ```
 
@@ -93,8 +93,8 @@ At least one allowlist entry is required (`TELEGRAM_ALLOWED_USER_IDS` or `TELEGR
 TELEGRAM_BOT_TOKEN=123456:abc
 TELEGRAM_ALLOWED_USER_IDS=123456789
 # TELEGRAM_ALLOWED_USERNAMES=alice,@bob
-ACP_AGENT_COMMAND="npx @zed-industries/codex-acp"
-ACP_RESTART_COMMAND="uv run telegram-acp-bot --telegram-token <TOKEN> --agent-command \"npx @zed-industries/codex-acp\""
+ACP_AGENT_COMMAND="npx -y @agentclientprotocol/codex-acp"
+ACP_RESTART_COMMAND="uv run telegram-acp-bot --telegram-token <TOKEN> --agent-command \"npx -y @agentclientprotocol/codex-acp\""
 ACP_PERMISSION_MODE=ask
 ACP_PERMISSION_EVENT_OUTPUT=stdout
 ACP_STDIO_LIMIT=8388608
@@ -107,7 +107,7 @@ Set `ACP_AGENT_COMMAND` to the ACP-compatible agent command you want the bot to 
 Example:
 
 ```env
-ACP_AGENT_COMMAND="npx @zed-industries/codex-acp"
+ACP_AGENT_COMMAND="npx -y @agentclientprotocol/codex-acp"
 ```
 
 To install the tool permanently:
