@@ -120,6 +120,7 @@ uv tool install telegram-acp-bot
 
 - Install dependencies with `uv sync`.
 - Then run `uv run telegram-acp-bot`
+- The bot currently uses the pre-1.0 ACP Python SDK and MCP Python SDK v1 APIs. Their next major versions are excluded until the corresponding code migrations are complete, including for `uv tool install`.
 - New dependency releases are delayed by one week via `uv` cooldown (`[tool.uv].exclude-newer = "1 week"`), with per-package overrides when required (for example, `ty`).
 - Run the QA bundle with [`ty`](https://github.com/astral-sh/ty):
 
