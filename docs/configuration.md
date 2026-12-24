@@ -39,7 +39,7 @@ The file must be a JSON object. All keys are optional. Missing keys fall back to
     "schedule_languages": ["en", "es"]
   },
   "acp": {
-    "agent_command": "npx @zed-industries/codex-acp",
+    "agent_command": "npx -y @agentclientprotocol/codex-acp",
     "restart_command": "uv run telegram-acp-bot --config ./telegram-acp-bot.json",
     "permission_mode": "ask",
     "permission_event_output": "stdout",
@@ -82,7 +82,7 @@ ACP_SCHEDULE_LANGUAGES
 
 ACP_AGENT_COMMAND
   Command line used to launch the ACP agent process.
-  Examples: `npx @zed-industries/codex-acp`, `uv run examples/echo_agent.py`.
+  Examples: `npx -y @agentclientprotocol/codex-acp`, `uv run examples/echo_agent.py`.
   Required unless set via config file or `--agent-command`.
 
 ACP_RESTART_COMMAND
@@ -170,7 +170,7 @@ If you currently use a `.env` file:
 ```ini
 TELEGRAM_BOT_TOKEN=123456:abc
 TELEGRAM_ALLOWED_USER_IDS=123456789
-ACP_AGENT_COMMAND=npx @zed-industries/codex-acp
+ACP_AGENT_COMMAND=npx -y @agentclientprotocol/codex-acp
 ACP_PERMISSION_MODE=approve
 ```
 
@@ -183,7 +183,7 @@ The equivalent config file is:
     "allowed_user_ids": [123456789]
   },
   "acp": {
-    "agent_command": "npx @zed-industries/codex-acp",
+    "agent_command": "npx -y @agentclientprotocol/codex-acp",
     "permission_mode": "approve"
   }
 }
@@ -205,7 +205,7 @@ Keep the token in the environment and everything else in the config file:
     "allowed_user_ids": [123456789]
   },
   "acp": {
-    "agent_command": "npx @zed-industries/codex-acp"
+    "agent_command": "npx -y @agentclientprotocol/codex-acp"
   }
 }
 ```

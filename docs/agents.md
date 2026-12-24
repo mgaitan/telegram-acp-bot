@@ -10,7 +10,7 @@ Use {term}`ACP_AGENT_COMMAND` to define the command executed by `/new`.
 | --- | --- | --- |
 | [Gemini CLI](https://google-gemini.github.io/gemini-cli/) | Native ACP support (experimental flag required) | `ACP_AGENT_COMMAND="npx @google/gemini-cli --experimental-acp"` |
 | GitHub Copilot CLI | Native ACP support (`--acp`) | `ACP_AGENT_COMMAND="copilot --acp"` |
-| [Codex CLI](https://developers.openai.com/codex/cli) | Via ACP adapter | `ACP_AGENT_COMMAND="npx @zed-industries/codex-acp"` |
+| [Codex CLI](https://developers.openai.com/codex/cli) | Via ACP adapter | `ACP_AGENT_COMMAND="npx -y @agentclientprotocol/codex-acp"` |
 | [Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview) / [Claude Code](https://code.claude.com/docs/en/cli-reference) | Via ACP adapter | `ACP_AGENT_COMMAND="npx @zed-industries/claude-agent-acp"` |
 
 ## Gemini CLI (native ACP)
@@ -30,37 +30,42 @@ See also [Gemini CLI repository](https://github.com/google-gemini/gemini-cli).
 
 ## Codex CLI (via adapter)
 
-[Codex CLI](https://github.com/openai/codex) is an OpenAI coding agent. For ACP clients, use the [Codex ACP adapter](https://github.com/zed-industries/codex-acp).
+[Codex CLI](https://github.com/openai/codex) is an OpenAI coding agent. For ACP clients, use the [Codex ACP adapter](https://github.com/agentclientprotocol/codex-acp).
 
 ```bash
 OPENAI_API_KEY=... \
-ACP_AGENT_COMMAND="npx @zed-industries/codex-acp" \
+ACP_AGENT_COMMAND="npx -y @agentclientprotocol/codex-acp" \
 uv run telegram-acp-bot
 ```
 
-You can also install the adapter binary from [adapter releases](https://github.com/zed-industries/codex-acp/releases) and use `codex-acp` directly.
+The npm package includes a compatible Codex dependency. You can also install the adapter globally with
+`npm install -g @agentclientprotocol/codex-acp` or download a binary from the
+[adapter releases](https://github.com/agentclientprotocol/codex-acp/releases), then use `codex-acp` as the command.
+Use `npx -y` in the bot configuration so npm does not wait for an install confirmation on the ACP stdio stream.
+
+If you configured the old `@zed-industries/codex-acp` package, update {term}`ACP_AGENT_COMMAND` and any
+{term}`ACP_RESTART_COMMAND` or `acp.agent_command` in your config file before restarting the bot.
 
 ### Codex profiles, sandbox, and behavior differences
 
-When using Codex through Zed, behavior can differ from running `npx @zed-industries/codex-acp` directly in this bot.
+When using Codex through Zed, behavior can differ from running the adapter directly in this bot.
 Zed may apply profile/session settings (for example, default profile and tool permissions) that result in a different
 effective sandbox/approval mode than a plain adapter command.
 
-If you need deterministic behavior in Telegram, pass explicit Codex config overrides in `ACP_AGENT_COMMAND`:
+The current adapter reads `INITIAL_AGENT_MODE` and `CODEX_CONFIG` from its environment, rather than using Codex CLI
+`-c` flags appended to the adapter command. For example, to start new sessions with workspace-write access and
+approval requests:
 
 ```bash
 OPENAI_API_KEY=... \
-ACP_AGENT_COMMAND='npx @zed-industries/codex-acp -c sandbox_mode="danger-full-access" -c approval_policy="never"' \
+INITIAL_AGENT_MODE=workspace-write \
+ACP_AGENT_COMMAND="npx -y @agentclientprotocol/codex-acp" \
 uv run telegram-acp-bot
 ```
 
-Safer alternative:
-
-```bash
-OPENAI_API_KEY=... \
-ACP_AGENT_COMMAND='npx @zed-industries/codex-acp -c sandbox_mode="workspace-write" -c approval_policy="on-request"' \
-uv run telegram-acp-bot
-```
+The bot's {term}`ACP_PERMISSION_MODE` still controls how it handles permission requests. See the adapter's
+[permissions documentation](https://github.com/agentclientprotocol/codex-acp/blob/main/docs/permissions.md) for
+available modes, inherited configuration, and restrictions.
 
 If a tool works in Zed but fails in Telegram with permission-like runtime errors, check the active runtime policy inside
 the agent session (for example `NoNewPrivs`/`Seccomp`) and compare against your Zed session.
