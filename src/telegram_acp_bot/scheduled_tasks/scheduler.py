@@ -46,17 +46,21 @@ class ScheduledTaskScheduler:
         self._runner = runner
         self._poll_interval_seconds = poll_interval_seconds
         self._claim_limit = claim_limit
+        self._start_lock = asyncio.Lock()
         self._loop_task: asyncio.Task[None] | None = None
         self._active_runs: set[asyncio.Task[None]] = set()
 
     async def start(self) -> None:
         """Initialize storage and start the scheduler loop if needed."""
 
-        await asyncio.to_thread(self._store.initialize)
-        recovered = await asyncio.to_thread(self._store.recover_running_tasks)
-        if recovered:
-            logger.info("Recovered %s scheduled task(s) left in running state", recovered)
-        if self._loop_task is None or self._loop_task.done():
+        async with self._start_lock:
+            if self._loop_task is not None and not self._loop_task.done():
+                return
+
+            await asyncio.to_thread(self._store.initialize)
+            recovered = await asyncio.to_thread(self._store.recover_running_tasks)
+            if recovered:
+                logger.info("Recovered %s scheduled task(s) left in running state", recovered)
             self._loop_task = asyncio.create_task(self._run_loop())
 
     async def stop(self) -> None:
