@@ -214,6 +214,8 @@ Restart requested. Re-launching process...
 Session restarted: <session_id> in <workspace>
 ```
 
+If Telegram rate-limits the acknowledgement, the bot logs a warning and continues without retrying the message.
+
 Then it exits polling and re-execs the process (or uses `ACP_RESTART_COMMAND` if configured).
 
 If there is no active session, it replies:
