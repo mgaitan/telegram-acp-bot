@@ -399,6 +399,46 @@ async def test_store_binds_unanchored_tasks_without_session_id(tmp_path: Path):
     assert stored.anchor_message_id == ANCHOR_MESSAGE_ID
 
 
+async def test_repeated_start_preserves_in_flight_task(tmp_path: Path, mocker):
+    store = ScheduledTaskStore(tmp_path / "scheduled.sqlite3")
+    store.initialize()
+    task = store.create_task(
+        chat_id=TEST_CHAT_ID,
+        anchor_message_id=11,
+        mode="notify",
+        notify_text="first",
+        run_at=datetime.now(UTC) - timedelta(seconds=1),
+    )
+    started = asyncio.Event()
+    finish = asyncio.Event()
+    recover = mocker.spy(store, "recover_running_tasks")
+
+    async def executor(claimed: ScheduledTask) -> None:
+        started.set()
+        await finish.wait()
+
+    scheduler = ScheduledTaskScheduler(store=store, runner=ScheduledTaskRunner(executor), poll_interval_seconds=60)
+    try:
+        await asyncio.gather(scheduler.start(), scheduler.start())
+        await asyncio.wait_for(started.wait(), timeout=5)
+        await scheduler.start()
+        stored = store.get_task(task.id)
+        assert stored is not None
+        assert stored.status == "running"
+        assert recover.call_count == 1
+        finish.set()
+        await wait_for_task_status(store, task.id, expected_status="done")
+    finally:
+        await scheduler.stop()
+
+    recover.reset_mock()
+    await scheduler.start()
+    try:
+        recover.assert_called_once_with()
+    finally:
+        await scheduler.stop()
+
+
 async def test_scheduler_marks_task_done_on_success(tmp_path: Path):
     store = ScheduledTaskStore(tmp_path / "scheduled.sqlite3")
     store.initialize()

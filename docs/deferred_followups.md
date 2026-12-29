@@ -38,6 +38,8 @@ When the agent calls `schedule_task`, the MCP tool persists the task and returns
 
 That small design choice keeps the chat cleaner. The visible message is the conversational confirmation from the agent, not a second technical artifact from the transport layer.
 
+Starting the same scheduler again while it is running leaves in-flight tasks alone. After a restart, the scheduler returns interrupted tasks to the pending queue.
+
 When the scheduled time arrives, the scheduler claims the task and runs it. A `notify` task sends its text as a reply to the anchor. A `prompt_agent` task sends the stored prompt through the normal agent pipeline and replies to the same anchor with the final result.
 
 ```{mermaid}
