@@ -2,6 +2,8 @@ from __future__ import annotations
 
 # ruff: noqa: F403, F405, I001
 
+from telegram.error import RetryAfter
+
 from tests.telegram.support import *
 
 
@@ -222,6 +224,26 @@ async def test_restart_requests_app_stop():
         f"Restart requested. Re-launching process...\nSession restarted: {session_id} in /tmp/restart-workspace"
     ]
     assert stop_calls == ["stop"]
+
+
+async def test_restart_proceeds_when_acknowledgement_is_rate_limited(mocker):
+    service = EchoAgentService(SessionRegistry())
+    bridge = TelegramBridge(
+        config=make_config(token="TOKEN", allowed_user_ids=[], workspace="."),
+        agent_service=service,
+    )
+    update = make_update(chat_id=TEST_CHAT_ID, with_message=True)
+    assert update.message is not None
+    reply = mocker.patch.object(update.message, "reply_text", side_effect=RetryAfter(344))
+    stop = mocker.Mock()
+    bridge._app = cast(Application, SimpleNamespace(stop_running=stop))
+    await service.new_session(chat_id=TEST_CHAT_ID, workspace=Path.cwd())
+
+    await bridge.restart(update, make_context())
+
+    reply.assert_awaited_once()
+    assert bridge._restart_requested
+    stop.assert_called_once_with()
 
 
 async def test_restart_with_index_resumes_selected_candidate():

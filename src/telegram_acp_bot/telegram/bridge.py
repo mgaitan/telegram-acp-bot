@@ -26,7 +26,7 @@ from telegram import (
     Update,
 )
 from telegram.constants import ChatAction, ParseMode
-from telegram.error import TelegramError
+from telegram.error import RetryAfter, TelegramError
 from telegram.ext import (
     Application,
     CallbackQueryHandler,
@@ -547,7 +547,10 @@ class TelegramBridge:
             await self._reply(update, "No active session. Use /new first.")
             return
         session_id, workspace = active_session
-        await self._reply(update, self._format_restart_response(session_id=session_id, workspace=workspace))
+        try:
+            await self._reply(update, self._format_restart_response(session_id=session_id, workspace=workspace))
+        except RetryAfter:
+            logger.warning("Telegram rate-limited the restart acknowledgement. Proceeding with restart.")
         self._restart_requested = True
         self._app.stop_running()
 
@@ -1834,6 +1837,9 @@ class TelegramBridge:
                 if chunk_entities:
                     try:
                         sent_message = await message.reply_text(chunk_text, entities=chunk_entities)
+                    except RetryAfter:
+                        # Removing entities cannot fix flood control. Let the caller decide whether to wait.
+                        raise
                     except TelegramError:
                         sent_message = await message.reply_text(chunk_text)
                 else:
